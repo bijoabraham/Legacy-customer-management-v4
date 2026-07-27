@@ -2,15 +2,17 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.ModelConfiguration;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
 using System.Linq;
 using System.Web;
 
 namespace CustomersWebDemo.DbAccess
 {
-    public class CustomerConfiguration : EntityTypeConfiguration<Customer>
+    public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
     {
-        public CustomerConfiguration()
+        public void Configure(EntityTypeBuilder<Customer> builder)
         {
             ToTable("Customers");
             Property(g => g.CustomerID).IsRequired().HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
@@ -20,9 +22,8 @@ namespace CustomersWebDemo.DbAccess
             Property(g => g.Notes).HasMaxLength(1500); 
             Property(g => g.ContractDate); 
             Property(g => g.CustomerType);
-            Property(g => g.FlagDeleted); 
-           
-          
+            Property(g => g.FlagDeleted);
         }
     }
+    
 }
