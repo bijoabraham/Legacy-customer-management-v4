@@ -1,4 +1,4 @@
-using CustomersWebDemo.DbAccess;
+﻿using CustomersWebDemo.DbAccess;
 using CustomersWebDemo.Models;
 using System;
 using System.Collections.Generic;
@@ -9,13 +9,11 @@ using System.Data.SqlClient;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web;
-using Microsoft.AspNetCore.Mvc;
+using System.Web.Mvc;
 
 namespace CustomersWebDemo.Controllers
 {
-[ApiController]
-    [Route("api/[controller]")]
-    public class CustomerController : ControllerBase
+    public class CustomerController : Controller
     {
 
         private CustomerEntitiesDbContext _db;
@@ -37,15 +35,16 @@ namespace CustomersWebDemo.Controllers
             base.Dispose(disposing);
           
         }
-[HttpGet]
-        public IActionResult Index()
+
+
+
+        public ActionResult Index()
         {
-            return Ok();
+            return View();
         }
 
 
-        [HttpGet("filter")]
-        public IActionResult Filter(string nameFilter, string emailFilter,
+        public PartialViewResult Filter(string nameFilter, string emailFilter,
             string locationFilter, int? typeFilter, int page)
         {
             // take customers that are not deleted
@@ -80,10 +79,29 @@ namespace CustomersWebDemo.Controllers
             var data = query.OrderBy(a => a.CustomerID)
                 .Skip(page * pageSize).Take(pageSize).ToList();
 
-            return Ok(data);
+            // populate view data variables
+
+            ViewData["itemCount"] = itemCount;
+            ViewData["currentPage"] = page;
+
+            return PartialView(data);
         }
-[HttpPost]
-        public IActionResult CreateEdit([FromBody] Customer c)
+
+        public ActionResult Create()
+        {
+            ModelState.Clear();
+            return View("CreateEdit", new Customer());
+        }
+        
+        public ActionResult Edit(int id)
+        {
+            ModelState.Clear();
+            return View("CreateEdit", _db.Customers.Find(id));
+        }
+
+
+
+        public ActionResult CreateEdit(Customer c)
         {
             if (ModelState.IsValid)
             {
@@ -98,27 +116,41 @@ namespace CustomersWebDemo.Controllers
                 }
 
                 _db.SaveChanges();
-                return Ok();
+                return RedirectToAction("Index");
             }
 
-            return Ok(c);
+            return View(c);
         }
-[HttpGet("{id}")]
-        public IActionResult Details(int id)
+
+
+
+
+        public ActionResult Details(int id)
         {
             
             var customer = _db.Customers.Find(id);
-            return Ok(customer);
+            return View(customer);
 
         }
-[HttpDelete("{id}")]
-        public IActionResult DeleteConfirmed(int id)
+
+
+
+
+        public ActionResult Delete(int id)
+        {
+            var customer = _db.Customers.Find(id);
+            return View(customer);
+        }
+
+       
+        [HttpPost, ActionName("Delete")]
+        public ActionResult DeleteConfirmed(int id)
         {
             var customer = _db.Customers.Find(id);
             customer.FlagDeleted = 1;
             _db.SaveChanges();
 
-            return Ok();
+            return RedirectToAction("Index");
         }
 
     }
