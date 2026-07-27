@@ -4,7 +4,9 @@ using System.Linq;
 using System.Web;
 using System.Web.Security;
 using System.Web.SessionState;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
 using System.Web.Routing;
 using System.Data.Entity;
 using CustomersWebDemo.DbAccess;
